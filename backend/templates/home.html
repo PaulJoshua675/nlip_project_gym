@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymJam AI - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .welcome-section h2 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .welcome-section p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .upload-section h3 {
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .upload-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 2rem;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            background: #eef2ff;
+            border-color: #5a67d8;
+        }
+
+        .file-input-label.dragover {
+            background: #e6fffa;
+            border-color: #38a169;
+        }
+
+        .file-text {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .file-name {
+            margin-top: 1rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .live-demo-section {
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .live-demo-section h3 {
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .exercise-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .exercise-card h4 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .exercise-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s ease;
+        }
+
+        .exercise-btn:hover {
+            background: #5a67d8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .upload-section {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏋️ GymJam AI</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h2>Welcome to Your AI Fitness Assistant</h2>
+            <p>Get real-time feedback on your exercises, analyze your form with video uploads, and improve your workout performance with intelligent suggestions.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>📹 Video Analysis</h3>
+                <p>Upload your workout videos and get detailed analysis of your form, angles, and technique with personalized improvement suggestions.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🎯 Real-time Feedback</h3>
+                <p>Use your camera for live pose detection and get instant feedback on your exercises with rep counting and form correction.</p>
+            </div>
+            <div class="feature-card">
+                <h3>📊 Progress Tracking</h3>
+                <p>Monitor your improvement over time with detailed analytics and suggestions to optimize your training routine.</p>
+            </div>
+        </div>
+
+        <div class="upload-section">
+            <h3>Analyze Your Workout Video</h3>
+            <form method="POST" action="{{ url_for('upload_video') }}" enctype="multipart/form-data" class="upload-form">
+                <div class="file-input-container">
+                    <input type="file" id="video" name="video" accept="video/*" class="file-input" required>
+                    <label for="video" class="file-input-label" id="fileLabel">
+                        <div class="file-text">📁 Click to select or drag & drop your workout video</div>
+                        <div class="file-name" id="fileName"></div>
+                    </label>
+                </div>
+                <button type="submit" class="upload-btn" id="uploadBtn" disabled>Analyze Video</button>
+            </form>
+        </div>
+
+        <div class="live-demo-section">
+            <h3>Try Live Pose Detection</h3>
+            <div class="exercise-grid">
+                <div class="exercise-card">
+                    <h4>💪 Bicep Curls</h4>
+                    <a href="{{ url_for('api') }}" class="exercise-btn">Start Exercise</a>
+                </div>
+                <div class="exercise-card">
+                    <h4>🏋️ Push-ups</h4>
+                    <a href="{{ url_for('api') }}" class="exercise-btn">Start Exercise</a>
+                </div>
+                <div class="exercise-card">
+                    <h4>🦵 Squats</h4>
+                    <a href="{{ url_for('api') }}" class="exercise-btn">Start Exercise</a>
+                </div>
+                <div class="exercise-card">
+                    <h4>📹 All Exercises</h4>
+                    <a href="{{ url_for('api') }}" class="exercise-btn">View All</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('video');
+        const fileLabel = document.getElementById('fileLabel');
+        const fileName = document.getElementById('fileName');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                fileName.textContent = this.files[0].name;
+                uploadBtn.disabled = false;
+            }
+        });
+
+        // Drag and drop functionality
+        fileLabel.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+
+        fileLabel.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+
+        fileLabel.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                fileName.textContent = files[0].name;
+                uploadBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,11 +1,18 @@
-from flask import Flask, render_template, Response, request, redirect
+from flask import Flask, render_template, Response, request, redirect, url_for, session, flash
 import cv2
 import mediapipe as mp
 import numpy as np
 import math
 import os
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+app.secret_key = 'your_secret_key_here'  # Change this to a random secret key
+app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'uploads')
+app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max file size
+
+# Ensure upload folder exists
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 BaseOptions = mp.tasks.BaseOptions
 PoseLandmarker = mp.tasks.vision.PoseLandmarker
@@ -13,6 +20,9 @@ PoseLandmarkerOptions = mp.tasks.vision.PoseLandmarkerOptions
 VisionRunningMode = mp.tasks.vision.RunningMode
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "pose_landmarker_lite.task")
+
+# Simple user database (in production, use a real database)
+users = {'admin': 'password'}
 
 
 def calculate_angle(a, b, c):
@@ -192,11 +202,41 @@ def generate_frames(mode):
 
     cap.release()
 
+    cap.release()
+
 @app.route('/')
-def home():
-    return redirect('/api')
-@app.route('/api', methods=['GET'])
 def index():
+    if 'username' in session:
+        return redirect(url_for('home'))
+    return redirect(url_for('login'))
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        if username in users and users[username] == password:
+            session['username'] = username
+            return redirect(url_for('home'))
+        else:
+            flash('Invalid credentials')
+    return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+    session.pop('username', None)
+    return redirect(url_for('login'))
+
+@app.route('/home')
+def home():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    return render_template('home.html')
+
+@app.route('/api', methods=['GET'])
+def api():
+    if 'username' not in session:
+        return redirect(url_for('login'))
     return render_template('request_page.html')
 
 
@@ -223,8 +263,150 @@ def video_feed_squat():
 @app.route('/show')
 def show():
     subject = request.args.get('sub')
-    return redirect(f'/video_feed_{subject}')
+    return render_template('index.html', subject=subject)
 
+@app.route('/upload', methods=['POST'])
+def upload_video():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    
+    if 'video' not in request.files:
+        flash('No video file')
+        return redirect(url_for('home'))
+    
+    file = request.files['video']
+    if file.filename == '':
+        flash('No selected file')
+        return redirect(url_for('home'))
+    
+    if file and allowed_file(file.filename):
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(filepath)
+        return redirect(url_for('analyze', filename=filename))
+    
+    flash('Invalid file type')
+    return redirect(url_for('home'))
 
-if __name__ == '__main__':
-    app.run(host="0.0.0.0", port=5000, debug=False)
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in {'mp4', 'avi', 'mov', 'mkv'}
+
+@app.route('/analyze/<filename>')
+def analyze(filename):
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    
+    filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    if not os.path.exists(filepath):
+        flash('File not found')
+        return redirect(url_for('home'))
+    
+    # Analyze the video
+    analysis_results = analyze_video(filepath)
+    
+    return render_template('results.html', results=analysis_results, filename=filename)
+
+def analyze_video(filepath):
+    cap = cv2.VideoCapture(filepath)
+    angles_data = []
+    frame_count = 0
+    
+    with get_landmarker() as landmarker:
+        while cap.isOpened() and frame_count < 100:  # Limit to 100 frames for demo
+            ret, frame = cap.read()
+            if not ret:
+                break
+            
+            rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
+            result = landmarker.detect_for_video(mp_image, frame_count * 33)
+            
+            if result.pose_landmarks:
+                landmarks = result.pose_landmarks[0]
+                try:
+                    # Calculate key angles
+                    left_elbow = calculate_angle(
+                        [landmarks[11].x, landmarks[11].y],  # shoulder
+                        [landmarks[13].x, landmarks[13].y],  # elbow
+                        [landmarks[15].x, landmarks[15].y]   # wrist
+                    )
+                    right_elbow = calculate_angle(
+                        [landmarks[12].x, landmarks[12].y],
+                        [landmarks[14].x, landmarks[14].y],
+                        [landmarks[16].x, landmarks[16].y]
+                    )
+                    left_knee = calculate_angle(
+                        [landmarks[23].x, landmarks[23].y],  # hip
+                        [landmarks[25].x, landmarks[25].y],  # knee
+                        [landmarks[27].x, landmarks[27].y]   # ankle
+                    )
+                    right_knee = calculate_angle(
+                        [landmarks[24].x, landmarks[24].y],
+                        [landmarks[26].x, landmarks[26].y],
+                        [landmarks[28].x, landmarks[28].y]
+                    )
+                    
+                    angles_data.append({
+                        'frame': frame_count,
+                        'left_elbow': left_elbow,
+                        'right_elbow': right_elbow,
+                        'left_knee': left_knee,
+                        'right_knee': right_knee
+                    })
+                except:
+                    pass
+            
+            frame_count += 1
+    
+    cap.release()
+    
+    if not angles_data:
+        return {'error': 'No pose detected in video'}
+    
+    # Calculate averages and provide suggestions
+    avg_left_elbow = np.mean([d['left_elbow'] for d in angles_data])
+    avg_right_elbow = np.mean([d['right_elbow'] for d in angles_data])
+    avg_left_knee = np.mean([d['left_knee'] for d in angles_data])
+    avg_right_knee = np.mean([d['right_knee'] for d in angles_data])
+    
+    suggestions = []
+    
+    # Elbow suggestions (for bicep curls)
+    if avg_left_elbow < 30 or avg_left_elbow > 170:
+        suggestions.append("Left arm: Ensure full range of motion in bicep curls - curl until arms are fully flexed and extended.")
+    if avg_right_elbow < 30 or avg_right_elbow > 170:
+        suggestions.append("Right arm: Ensure full range of motion in bicep curls - curl until arms are fully flexed and extended.")
+    
+    # Knee suggestions (for squats)
+    if avg_left_knee > 120:
+        suggestions.append("Left leg: In squats, bend knees more deeply to engage glutes and hamstrings properly.")
+    if avg_right_knee > 120:
+        suggestions.append("Right leg: In squats, bend knees more deeply to engage glutes and hamstrings properly.")
+    
+    if avg_left_knee < 60:
+        suggestions.append("Left leg: Avoid bending knees too much in squats to prevent strain.")
+    if avg_right_knee < 60:
+        suggestions.append("Right leg: Avoid bending knees too much in squats to prevent strain.")
+    
+    # General posture
+    elbow_diff = abs(avg_left_elbow - avg_right_elbow)
+    knee_diff = abs(avg_left_knee - avg_right_knee)
+    
+    if elbow_diff > 20:
+        suggestions.append("Work on balancing both arms - they should move symmetrically.")
+    if knee_diff > 20:
+        suggestions.append("Ensure both legs are working equally in exercises like squats.")
+    
+    if not suggestions:
+        suggestions.append("Great form! Keep up the good work.")
+    
+    return {
+        'avg_angles': {
+            'left_elbow': round(avg_left_elbow, 1),
+            'right_elbow': round(avg_right_elbow, 1),
+            'left_knee': round(avg_left_knee, 1),
+            'right_knee': round(avg_right_knee, 1)
+        },
+        'suggestions': suggestions,
+        'frames_analyzed': len(angles_data)
+    }

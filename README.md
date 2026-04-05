@@ -1,52 +1,135 @@
+<<<<<<< HEAD
+# GymJam AI - Your AI-Powered Fitness Assistant
+
 <img src="/assets/app.logomakr.com28ja6E-ezgif.com-crop.gif" style="width: 1000px;">
 
 <div style="display: flex; justify-content: center;">
   <img src="assets/combo.jpg" alt="Squats" style="width: 100%; height: auto; margin-right: 5px;">
 </div>
 
-## Project Overview
+## 🚀 Features
 
-Welcome to GymJam, a cutting-edge web application designed to enhance your fitness journey and help you achieve your fitness goals. It is your comprehensive companion, providing a diverse range of exercises tailored to target different body parts. With an intuitive user interface and a library of exercise variations, an immersive fitness experience that caters to users of all levels.
+- **🔐 Secure Login System**: User authentication with session management
+- **📹 Video Upload & Analysis**: Upload workout videos for AI-powered pose analysis
+- **💡 Intelligent Feedback**: Get personalized suggestions for improving your form
+- **📊 Real-time Pose Detection**: Live camera feedback with angle measurements
+- **🎯 Exercise Tracking**: Rep counting and form correction for multiple exercises
+- **📱 Modern UI**: Beautiful, responsive web interface
 
-## Getting Started
+## 🎯 Supported Exercises
+
+- 💪 Bicep Curls (Left & Right arms)
+- 🏋️ Push-ups
+- 🦵 Squats
+
+## 🛠️ Getting Started
 
 ### Prerequisites
 
-1. Backend Framework: python >= 3.9, flask, mediapipe
-   - Other Software Dependencies: Package managers (e.g. pip), version control system (e.g. Git)
-
-2. Client-Side:
-   - Operating System: Windows, macOS, or Linux
-   - Web Browser: Google Chrome, Mozilla Firefox, Safari, Microsoft Edge, or equivalent
-   - Browser Plugins: JavaScript enabled, support for HTML5 and CSS3
-   - Internet Connectivity: Broadband or high-speed internet connection
-
+- Python >= 3.9
+- Webcam (for live exercises)
+- Modern web browser with JavaScript enabled
 
 ### Installation
 
-1. Clone the repository:
-
+1. **Clone the repository:**
    ```bash
-   https://github.com/Sovik-Ghosh/GymJam-AI-assistant-using-mediapipe.git
+   git clone https://github.com/Sovik-Ghosh/GymJam-AI-assistant-using-mediapipe.git
+   cd GymJam-AI-assistant-using-mediapipe
    ```
 
-2. Navigate to the project directory:
-
+2. **Navigate to backend directory:**
    ```bash
    cd backend
    ```
 
-3. Create a virtual environment:
-    ```bash
-    python3 -m venv my_env
-    ```
+3. **Create and activate virtual environment:**
+   ```bash
+   python -m venv my_env
+   my_env\Scripts\activate  # On Windows
+   # source my_env/bin/activate  # On macOS/Linux
+   ```
 
-4. Activate the virtual environment:
-    ```bash
-    source my_env/bin/activate
-    ```
+4. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-5. Install dependencies (if any) and set up your development environment.
+5. **Run the application:**
+   ```bash
+   python app.py
+   ```
+
+6. **Open your browser and go to:**
+   ```
+   http://localhost:5000
+   ```
+
+## 📋 Usage
+
+### For New Users
+1. **Login**: Use demo credentials (username: `admin`, password: `password`)
+2. **Upload Video**: Click "Analyze Your Workout Video" and select a video file
+3. **View Results**: Get detailed analysis with angle measurements and improvement suggestions
+4. **Live Exercises**: Try real-time pose detection with your camera
+
+### Demo Credentials
+- **Username**: admin
+- **Password**: password
+
+## 🔧 How It Works
+
+### Video Analysis
+1. Upload your workout video (MP4, AVI, MOV, MKV supported)
+2. AI processes each frame using MediaPipe Pose Detection
+3. Calculates joint angles for elbows and knees
+4. Provides personalized feedback based on form analysis
+
+### Real-time Detection
+1. Grant camera permissions
+2. Select your exercise
+3. Perform the movement in front of your camera
+4. Get live feedback on angles and rep counting
+
+## 📊 Analysis Features
+
+- **Joint Angle Measurement**: Precise calculation of elbow and knee angles
+- **Form Assessment**: Automatic detection of proper exercise execution
+- **Improvement Suggestions**: AI-generated tips for better technique
+- **Rep Counting**: Automatic counting based on movement patterns
+
+## 🏗️ Project Structure
+
+```
+GymJam-AI-assistant-using-mediapipe/
+├── backend/
+│   ├── app.py                 # Main Flask application
+│   ├── pose_landmarker_lite.task  # MediaPipe model
+│   ├── templates/             # HTML templates
+│   │   ├── login.html        # Login page
+│   │   ├── home.html         # Home dashboard
+│   │   ├── results.html      # Analysis results
+│   │   ├── index.html        # Live exercise page
+│   │   └── request_page.html # Exercise selection
+│   ├── uploads/              # Uploaded video storage
+│   └── requirements.txt      # Python dependencies
+├── assets/                   # Static assets
+└── README.md
+```
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+- MediaPipe for pose detection capabilities
+- Flask for the web framework
+- OpenCV for video processing
    ```bash
    pip3 -r requirements.txt
    ```
@@ -121,3 +204,6 @@ If you would like to contribute to this project, please follow our [contribution
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
+=======
+# nlip_project_gym
+>>>>>>> ba3b56814f444306f4e00377dbe2e0daf0c2d15d
